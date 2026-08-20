@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/homework.test.mjs"
+    "test": "node --test tests/homework.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "playwright": "1.60.0",
+    "prettier": "3.6.2"
   }
 }

@@ -14,7 +14,9 @@ Homework for Topic 12: DOM Model and Events.
 ## Verification
 
 ```bash
+npm install
 npm test
+npm run format:check
 ```
 
 ## Submission
