@@ -13,4 +13,3 @@ changeColorButton.addEventListener("click", () => {
   document.body.style.backgroundColor = color;
   colorValue.textContent = color;
 });
-

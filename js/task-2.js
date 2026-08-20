@@ -27,4 +27,3 @@ images.forEach(({ url, alt }) => {
 });
 
 gallery.append(galleryItems);
-

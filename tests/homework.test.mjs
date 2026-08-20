@@ -37,14 +37,14 @@ before(async () => {
     }
   });
 
-  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ headless: true });
 });
 
 after(async () => {
   await browser?.close();
-  await new Promise(resolve => server?.close(resolve));
+  await new Promise((resolve) => server?.close(resolve));
 });
 
 async function openTask(number, { trackGalleryOperations = false } = {}) {
@@ -65,13 +65,13 @@ async function openTask(number, { trackGalleryOperations = false } = {}) {
     });
   }
 
-  page.on("console", message => {
+  page.on("console", (message) => {
     consoleMessages.push(message);
     if (["error", "warning"].includes(message.type())) {
       errors.push(message.text());
     }
   });
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
 
   const response = await page.goto(`${origin}/task-${number}.html`);
   assert.equal(response.status(), 200, `task-${number}.html should load`);
@@ -81,7 +81,7 @@ async function openTask(number, { trackGalleryOperations = false } = {}) {
 
 test("task 1 reads and logs all category data", async () => {
   const { page, consoleMessages, errors } = await openTask(1);
-  const logs = consoleMessages.map(message => message.text());
+  const logs = consoleMessages.map((message) => message.text());
 
   assert.equal(await page.locator("#categories > li.item").count(), 3);
   assert(logs.includes("Number of categories: 3"));
@@ -104,7 +104,9 @@ test("task 2 renders three images in one gallery insertion", async () => {
   assert.equal(await page.locator("ul.gallery > li > img").count(), 3);
   assert.equal(await page.evaluate(() => window.galleryInsertions), 1);
   assert.equal(
-    await page.locator("ul.gallery").evaluate(node => getComputedStyle(node).display),
+    await page
+      .locator("ul.gallery")
+      .evaluate((node) => getComputedStyle(node).display),
     "flex",
   );
   assert.deepEqual(errors, []);
@@ -128,18 +130,21 @@ test("task 4 validates, logs, and resets the login form", async () => {
   const { page, errors } = await openTask(4);
   let alertText = "";
 
-  page.on("dialog", async dialog => {
+  page.on("dialog", async (dialog) => {
     alertText = dialog.message();
     await dialog.accept();
   });
 
-  await page.locator(".login-form").evaluate(form => form.requestSubmit());
+  await page.locator(".login-form").evaluate((form) => form.requestSubmit());
   assert.equal(alertText, "All form fields must be filled in");
 
   await page.locator('[name="email"]').fill("  aurika@example.com  ");
   await page.locator('[name="password"]').fill("  secret  ");
-  const loggedObject = page.waitForEvent("console", message => message.type() === "log");
-  await page.locator(".login-form").evaluate(form => form.requestSubmit());
+  const loggedObject = page.waitForEvent(
+    "console",
+    (message) => message.type() === "log",
+  );
+  await page.locator(".login-form").evaluate((form) => form.requestSubmit());
   const consoleMessage = await loggedObject;
 
   assert.deepEqual(await consoleMessage.args()[0].jsonValue(), {
@@ -160,7 +165,7 @@ test("task 5 applies one generated color to the body and label", async () => {
   assert.equal(await page.locator("body").getAttribute("style"), null);
   await page.locator(".change-color").click();
   const color = await page.locator(".color").textContent();
-  const expectedRgb = await page.evaluate(hex => {
+  const expectedRgb = await page.evaluate((hex) => {
     const sample = document.createElement("div");
     sample.style.backgroundColor = hex;
     document.body.append(sample);
@@ -171,7 +176,9 @@ test("task 5 applies one generated color to the body and label", async () => {
 
   assert.match(color, /^#[0-9a-f]{6}$/i);
   assert.equal(
-    await page.locator("body").evaluate(node => getComputedStyle(node).backgroundColor),
+    await page
+      .locator("body")
+      .evaluate((node) => getComputedStyle(node).backgroundColor),
     expectedRgb,
   );
   assert.deepEqual(errors, []);
@@ -192,9 +199,11 @@ test("task 6 validates, replaces, sizes, and destroys boxes", async () => {
   await page.locator("[data-create]").click();
   assert.equal(await page.locator("#boxes > div").count(), 3);
   assert.deepEqual(
-    await page.locator("#boxes > div").evaluateAll(nodes =>
-      nodes.map(node => [node.style.width, node.style.height]),
-    ),
+    await page
+      .locator("#boxes > div")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => [node.style.width, node.style.height]),
+      ),
     [
       ["30px", "30px"],
       ["40px", "40px"],
@@ -204,7 +213,9 @@ test("task 6 validates, replaces, sizes, and destroys boxes", async () => {
   assert(
     await page
       .locator("#boxes > div")
-      .evaluateAll(nodes => nodes.every(node => node.style.backgroundColor !== "")),
+      .evaluateAll((nodes) =>
+        nodes.every((node) => node.style.backgroundColor !== ""),
+      ),
   );
 
   await page.locator("#controls input").fill("2");
