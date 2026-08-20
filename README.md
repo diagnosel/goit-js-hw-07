@@ -22,4 +22,4 @@ npm run format:check
 ## Submission
 
 - [Source repository](https://github.com/diagnosel/goit-js-hw-07)
-- [Live page](https://diagnosel.github.io/goit-js-hw-07/) — pending publication
+- [Live page](https://diagnosel.github.io/goit-js-hw-07/)

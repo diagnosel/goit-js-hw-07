@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const root = process.cwd();
+const remoteOrigin = process.env.TEST_ORIGIN?.replace(/\/$/, "");
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -20,6 +21,12 @@ let server;
 let origin;
 
 before(async () => {
+  if (remoteOrigin) {
+    origin = remoteOrigin;
+    browser = await chromium.launch({ headless: true });
+    return;
+  }
+
   server = createServer(async (request, response) => {
     const pathname = new URL(request.url, "http://localhost").pathname;
     const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
@@ -44,7 +51,9 @@ before(async () => {
 
 after(async () => {
   await browser?.close();
-  await new Promise((resolve) => server?.close(resolve));
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 async function openTask(number, { trackGalleryOperations = false } = {}) {
